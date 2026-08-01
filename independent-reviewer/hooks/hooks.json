@@ -1,0 +1,14 @@
+ {
+"hooks": {
+    "Stop":[
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "agy --print \"Please review changes since last comment and append results to planning/REVIEW_Change_agy.md\" --dangerously-skip-permissions"
+          }
+        ]
+      }
+    ]
+ }
+}

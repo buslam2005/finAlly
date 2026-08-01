@@ -89,6 +89,49 @@ Overall, these changes significantly strengthen the clarity of the design spec, 
 The changes committed to `PLAN.md` and the supporting `.claude/` configuration refine the specification into a clear, implementable plan. All technical ambiguities identified in the initial review have been effectively resolved.
 
 **Recommended Immediate Next Actions:**
-1. Update `README.md` to change all port 8000 references to 8003.
+1. Update `README.md` to change all port 8000 references to 8003. (Completed in commit `a145b19`)
 2. Begin Backend Phase 1: Database schema initialization (`db/schema.py`, `db/init.py`) with SQLite WAL mode and busy timeout settings.
 3. Implement `POST /api/portfolio/trade` and `GET /api/chat` endpoints per §8.
+
+---
+
+## 6. Review of Incremental Changes (August 1, 2026)
+
+**Reviewer:** Antigravity (AGY) Agentic Coding Assistant  
+**Date:** August 1, 2026  
+**Scope:** Incremental review of changes since July 31, 2026 review section (Commit `a145b19` through current working tree and plugin additions).
+
+### 6.1 Summary of Evaluated Artifacts
+
+1. **`README.md` Port Alignment**: Confirmed all port references updated from 8000 to **8003** (`docker run -p 8003:8003` and `http://localhost:8003`). Fixes Action Item #1 from initial review.
+2. **`planning/PLAN.md` Specification Refinements**:
+   - Added **Section 13 (Doc Review Log)** summarizing the resolution of 8 technical questions and 4 simplification proposals.
+   - Enforced **Rejection Schema Parity (§7, §9)**: Failed LLM trades persist in `chat_messages.actions` using `status: "rejected"` and `reason` strings.
+   - Enforced **Watchlist Restrictions (§9)**: Restricted `watchlist_changes.action` strictly to `"add"` | `"remove"`.
+   - Enforced **Client-Side Trade Validation (§8, §10)**: Positive quantities required (fractional allowed); zero/negative/non-numeric rejected client-side before API calls.
+   - Standardized **Chart Streaming (§10)**: Charts fill forward from page load only (no historical REST backfill overhead).
+   - Added **Cadence UX (§2, §10)**: Header status badge (`Live` / `Delayed · updated Xs ago`) and flash animation suppression above ~5s update intervals.
+   - Standardized **Launch Flows (§4, §11)**: `scripts/start_mac.sh` / `stop_mac.sh` established as the single documented student path; `docker-compose.yml` retained for advanced dev use.
+3. **Automated Review Hook & Custom Plugin Architecture**:
+   - Created custom plugin manifest `.claude-plugin/marketplace.json` defining the `andrew-tools` marketplace and `independent-reviewer` plugin.
+   - Configured `independent-reviewer/hooks/hooks.json` with a `Stop` hook to trigger `agy --print` for automated independent code reviews.
+   - Enabled `"independent-reviewer@andrew-tools": true` in `.claude/settings.json`.
+   - Defined subagents (`.claude/agents/agy-reviewer.md`, `.claude/agents/change-reviewer.md`, `agents/reviewer.md`) and slash command `.claude/commands/doc-review.md`.
+
+### 6.2 Verification & Test Results
+
+| System / Feature | Test Command | Outcome | Details |
+|---|---|---|---|
+| **Backend Unit Tests** | `uv run pytest` | **73 / 73 Passed** | Cache, Factory, Massive, Models, Simulator, and SimulatorSource tests clean. |
+| **Port References** | `grep -i "8000" README.md` | **0 Found** | Cleanly updated to 8003. |
+| **Plugin Config** | `.claude/settings.json` | **Valid JSON** | `independent-reviewer` enabled alongside 4 official plugins. |
+
+### 6.3 Final Assessment & Recommendations
+
+The system specification (`PLAN.md`), documentation (`README.md`), test suite (73 passing tests), and automated agent hook setup (`independent-reviewer`) are fully aligned and ready for active feature development.
+
+**Next Recommended Development Steps:**
+1. **Phase 1 Backend Core (`db/`)**: Create SQLite schema initialization (`db/schema.py`, `db/init.py`) with WAL journal mode (`PRAGMA journal_mode = WAL;`) and busy timeout (5000ms).
+2. **Phase 1 REST Endpoints (`app/api/`)**: Implement `POST /api/portfolio/trade`, `GET /api/portfolio`, `GET /api/watchlist`, and `GET /api/chat`.
+3. **Phase 2 LLM Integration (`app/chat/`)**: Implement structured output parsing with LiteLLM/OpenRouter and zero-cost mock mode (`LLM_MOCK=true`).
+
