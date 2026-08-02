@@ -71,11 +71,10 @@ A comprehensive code review identified 7 issues. All were resolved:
 
 ## Demo
 
-A Rich terminal demo is available at `backend/market_data_demo.py`:
+A Rich terminal demo is available at `demo/market_data_demo.py`:
 
 ```bash
-cd backend
-uv run market_data_demo.py
+uv run --project backend demo/market_data_demo.py
 ```
 
 Displays a live-updating dashboard with all 10 tickers, sparklines, color-coded direction arrows, and an event log for notable price moves. Runs 60 seconds or until Ctrl+C.
